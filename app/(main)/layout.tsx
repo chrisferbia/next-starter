@@ -1,0 +1,16 @@
+import Link from "next/link";
+
+export default function MainLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="flex min-h-full flex-1 flex-col bg-zinc-50 dark:bg-zinc-950">
+      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
+          <Link href="/todos" className="font-semibold tracking-tight">
+            Todos
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">{children}</main>
+    </div>
+  );
+}
