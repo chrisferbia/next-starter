@@ -26,6 +26,15 @@ describe("todoFormSchema", () => {
   });
 });
 
+test("allows 1000 characters in a description, but not 1001", () => {
+  const valid = (length: number) =>
+    todoFormSchema.safeParse({ title: "a", description: "a".repeat(length) })
+      .success;
+
+  expect(valid(1000)).toBe(true);
+  expect(valid(1001)).toBe(false);
+});
+
 describe("todoIdSchema", () => {
   test("accepts an id from the URL", () => {
     expect(todoIdSchema.parse("42")).toBe(42);
@@ -39,18 +48,27 @@ describe("todoIdSchema", () => {
 describe("todoSearchParamsSchema", () => {
   test("keeps valid values", () => {
     expect(
-      todoSearchParamsSchema.parse({ filter: "active", q: " milk " }),
+      todoSearchParamsSchema.parse({
+        filter: "active",
+        q: " milk ",
+        page: "2",
+      }),
     ).toEqual({
       filter: "active",
       q: "milk",
+      page: 2,
     });
   });
 
   test("falls back to defaults for missing or bad values", () => {
-    const defaults = { filter: "all", q: "" };
+    const defaults = { filter: "all", q: "", page: 1 };
     expect(todoSearchParamsSchema.parse({})).toEqual(defaults);
     expect(
       todoSearchParamsSchema.parse({ filter: "xyz", q: ["a", "b"] }),
     ).toEqual(defaults);
+  });
+
+  test.each(["0", "-1", "1.5", "abc", ""])("treats page %j as 1", (page) => {
+    expect(todoSearchParamsSchema.parse({ page }).page).toBe(1);
   });
 });

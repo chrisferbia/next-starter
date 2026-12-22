@@ -92,18 +92,23 @@ export async function toggleTodo(
     .safeParse({ id, completed });
   if (!parsed.success) return { ok: false, message: "Invalid request." };
 
+  let updated: { id: number }[];
   try {
-    await db
+    updated = await db
       .update(todos)
       .set({ completed: parsed.data.completed })
-      .where(eq(todos.id, parsed.data.id));
+      .where(eq(todos.id, parsed.data.id))
+      .returning({ id: todos.id });
   } catch (error) {
     console.error("toggleTodo failed", error);
     return { ok: false, message: "Could not update todo." };
   }
 
+  // Also refresh when nothing matched, so the missing todo leaves the list.
   updateTag(TODOS_TAG);
-  return { ok: true };
+  return updated.length > 0
+    ? { ok: true }
+    : { ok: false, message: "Todo no longer exists." };
 }
 
 export async function deleteTodo(id: number): Promise<ActionResult> {

@@ -115,7 +115,7 @@ run's **playwright-report** download shows what happened.
   `useActionState` (create/edit, with field errors) or `useOptimistic` +
   transitions (toggle/delete/clear). Every action validates its input with Zod
   and calls `updateTag("todos")`, so the UI shows the change immediately.
-- **Search / filter** live in the URL (`/todos?filter=active&q=foo`) and are
+- **Search, filter and page** live in the URL (`/todos?q=foo&page=2`) and are
   parsed with Zod, so bad input falls back to defaults.
 
 > Changes made outside the app (Drizzle Studio, `db:seed`) are not seen by the

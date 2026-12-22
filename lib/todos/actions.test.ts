@@ -1,5 +1,5 @@
 import { updateTag } from "next/cache";
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { db, todos } from "@/lib/db";
 import {
   clearCompletedTodos,
@@ -104,6 +104,15 @@ describe("toggleTodo", () => {
 
     expect(await toggleTodo(todo.id, true)).toEqual({ ok: true });
     expect((await allTodos()).map((t) => t.completed)).toEqual([true, false]);
+    expect(updateTag).toHaveBeenCalledWith("todos");
+  });
+
+  test("reports a todo that no longer exists and refreshes the list", async () => {
+    expect(await toggleTodo(MISSING_ID, true)).toEqual({
+      ok: false,
+      message: "Todo no longer exists.",
+    });
+    expect(updateTag).toHaveBeenCalledWith("todos");
   });
 
   test("rejects values that are not the expected type", async () => {
@@ -122,6 +131,11 @@ test("deleteTodo removes only that todo", async () => {
 
   expect(await deleteTodo(todo.id)).toEqual({ ok: true });
   expect(await allTodos()).toMatchObject([{ title: "Untouched" }]);
+  expect(updateTag).toHaveBeenCalledWith("todos");
+});
+
+test("deleteTodo succeeds when the todo is already gone", async () => {
+  expect(await deleteTodo(MISSING_ID)).toEqual({ ok: true });
 });
 
 test("clearCompletedTodos keeps active todos", async () => {
@@ -130,4 +144,60 @@ test("clearCompletedTodos keeps active todos", async () => {
 
   expect(await clearCompletedTodos()).toEqual({ ok: true });
   expect(await allTodos()).toMatchObject([{ title: "Active" }]);
+  expect(updateTag).toHaveBeenCalledWith("todos");
+});
+
+test("edit and delete reject an invalid id", async () => {
+  await addTodo();
+
+  expect(await updateTodo(-1, idle, form({ title: "Changed" }))).toMatchObject({
+    status: "error",
+    message: "Invalid todo.",
+  });
+  expect((await deleteTodo(Number.NaN)).ok).toBe(false);
+  expect(await allTodos()).toMatchObject([{ title: "Original" }]);
+});
+
+describe("when the database fails", () => {
+  beforeEach(() => {
+    const fail = () => {
+      throw new Error("connection to secret-host lost");
+    };
+    vi.spyOn(db, "insert").mockImplementation(fail);
+    vi.spyOn(db, "update").mockImplementation(fail);
+    vi.spyOn(db, "delete").mockImplementation(fail);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("forms return a friendly error and keep what the user typed", async () => {
+    const values = { title: "Buy milk", description: "Two" };
+
+    expect(await createTodo(idle, form(values))).toEqual({
+      status: "error",
+      message: "Could not create todo.",
+      values,
+    });
+    expect(await updateTodo(1, idle, form(values))).toEqual({
+      status: "error",
+      message: "Could not save todo.",
+      values,
+    });
+  });
+
+  test("other actions return a friendly error", async () => {
+    expect([
+      await toggleTodo(1, true),
+      await deleteTodo(1),
+      await clearCompletedTodos(),
+    ]).toEqual([
+      { ok: false, message: "Could not update todo." },
+      { ok: false, message: "Could not delete todo." },
+      { ok: false, message: "Could not clear completed todos." },
+    ]);
+    expect(updateTag).not.toHaveBeenCalled();
+  });
 });

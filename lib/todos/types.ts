@@ -15,4 +15,6 @@ export type TodoFormState = {
 /** Result returned by non-form actions (toggle, delete, ...). */
 export type ActionResult = { ok: true } | { ok: false; message: string };
 
+export type TodoPage = { items: Todo[]; page: number; pageCount: number };
+
 export type TodoCounts = { total: number; active: number; completed: number };

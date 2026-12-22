@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import type { TodoCounts } from "@/lib/todos/types";
+import { todosHref } from "@/lib/todos/urls";
 import { TODO_FILTERS, type TodoQuery } from "@/lib/todos/validation";
 import { cn } from "@/lib/utils";
 
@@ -10,14 +11,6 @@ const labels = {
   active: "Active",
   completed: "Completed",
 } as const;
-
-function href(query: TodoQuery) {
-  const params = new URLSearchParams();
-  if (query.filter !== "all") params.set("filter", query.filter);
-  if (query.q) params.set("q", query.q);
-  const search = params.toString();
-  return search ? `/todos?${search}` : "/todos";
-}
 
 export function TodoToolbar({
   query,
@@ -38,7 +31,7 @@ export function TodoToolbar({
         {TODO_FILTERS.map((filter) => (
           <Link
             key={filter}
-            href={href({ ...query, filter })}
+            href={todosHref({ ...query, filter, page: 1 })}
             aria-current={query.filter === filter ? "page" : undefined}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm transition-colors",
@@ -53,7 +46,7 @@ export function TodoToolbar({
         ))}
       </nav>
 
-      {/* GET form: navigates to /todos?q=… with client-side navigation. */}
+      {/* GET form: navigates to /todos?q=…, which starts again at page 1. */}
       <Form action="/todos" className="sm:w-60" role="search">
         {query.filter !== "all" && (
           <input type="hidden" name="filter" value={query.filter} />

@@ -30,6 +30,7 @@ export type TodoFormInput = z.infer<typeof todoFormSchema>;
 export const todoSearchParamsSchema = z.object({
   filter: z.enum(TODO_FILTERS).catch("all"),
   q: z.string().trim().max(100).catch(""),
+  page: z.coerce.number().int().positive().catch(1),
 });
 
 export type TodoQuery = z.infer<typeof todoSearchParamsSchema>;

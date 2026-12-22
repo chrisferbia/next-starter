@@ -3,7 +3,9 @@ import { TodoCreateForm } from "@/components/todos/todo-create-form";
 import { TodoList } from "@/components/todos/todo-list";
 import { TodoListSkeleton } from "@/components/todos/todo-skeleton";
 import { TodoToolbar } from "@/components/todos/todo-toolbar";
+import { Pagination } from "@/components/ui/pagination";
 import { getTodoCounts, getTodos } from "@/lib/todos/queries";
+import { todosHref } from "@/lib/todos/urls";
 import { todoSearchParamsSchema } from "@/lib/todos/validation";
 
 export default function TodosPage({ searchParams }: PageProps<"/todos">) {
@@ -26,12 +28,20 @@ async function TodoResults({
   searchParams: PageProps<"/todos">["searchParams"];
 }) {
   const query = todoSearchParamsSchema.parse(await searchParams);
-  const [todos, counts] = await Promise.all([getTodos(query), getTodoCounts()]);
+  const [result, counts] = await Promise.all([
+    getTodos(query),
+    getTodoCounts(),
+  ]);
 
   return (
     <div className="flex flex-col gap-4">
       <TodoToolbar query={query} counts={counts} />
-      <TodoList todos={todos} counts={counts} filter={query.filter} />
+      <TodoList todos={result.items} counts={counts} filter={query.filter} />
+      <Pagination
+        page={result.page}
+        pageCount={result.pageCount}
+        hrefFor={(page) => todosHref({ ...query, page })}
+      />
     </div>
   );
 }

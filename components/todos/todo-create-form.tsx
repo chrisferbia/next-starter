@@ -39,6 +39,10 @@ export function TodoCreateForm() {
           {state.message}
         </p>
       )}
+      {/* The new todo may be on another page or hidden by the filter. */}
+      <p role="status" className="text-sm text-zinc-500 empty:hidden">
+        {state.status === "success" && !pending ? state.message : null}
+      </p>
     </form>
   );
 }
