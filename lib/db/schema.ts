@@ -1,29 +1,35 @@
-import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 const timestamps = {
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
-    .default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
-    .default(sql`(unixepoch())`)
+    .defaultNow()
     .$onUpdate(() => new Date()),
 };
 
-export const todos = sqliteTable(
+// RLS is on with no policies, so Supabase's auto-generated API cannot read or
+// write this table. The app connects as the table owner, which bypasses RLS.
+export const todos = pgTable(
   "todos",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     title: text("title").notNull(),
     description: text("description"),
-    completed: integer("completed", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    completed: boolean("completed").notNull().default(false),
     ...timestamps,
   },
   (table) => [index("todos_completed_idx").on(table.completed)],
-);
+).enableRLS();
 
 export type Todo = typeof todos.$inferSelect;
 export type NewTodo = typeof todos.$inferInsert;

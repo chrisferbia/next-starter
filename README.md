@@ -1,15 +1,30 @@
 # Next.js CRUD starter (Todos)
 
 A small but complete CRUD example on **Next.js 16** (App Router, Cache Components),
-**Drizzle ORM**, **SQLite (libSQL)**, **Zod** and **Tailwind CSS 4**. No auth.
+**Drizzle ORM**, **Postgres (Supabase-ready)**, **Zod** and **Tailwind CSS 4**. No auth.
 
 ## Getting started
 
+Local Postgres runs in Docker, so install and open
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) first.
+
 ```bash
 npm install
-cp .env.example .env      # DATABASE_URL=file:local.db
-npm run db:setup          # apply migrations + seed
+cp .env.example .env
+npm run db:start          # Postgres 17 on port 5433, in the background
+npm run db:setup          # first time only: apply migrations + seed
 npm run dev               # http://localhost:3000 → /todos
+```
+
+The database starts again whenever Docker Desktop does, unless you stopped it
+with `npm run db:stop`. Data is kept in a Docker volume.
+
+To delete all local data and start over:
+
+```bash
+docker compose down -v
+npm run db:start
+npm run db:setup
 ```
 
 ## Scripts
@@ -19,10 +34,12 @@ npm run dev               # http://localhost:3000 → /todos
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types, then `tsc --noEmit` |
+| `npm run db:start` | Start local Postgres in Docker (port 5433) |
+| `npm run db:stop` | Stop local Postgres, keeping its data |
 | `npm run db:generate` | Create a SQL migration from `lib/db/schema.ts` changes |
 | `npm run db:migrate` | Apply migrations in `drizzle/` |
 | `npm run db:push` | Push the schema directly (quick prototyping, no migration file) |
-| `npm run db:seed` | Reset the todos table with sample data |
+| `npm run db:seed` | Reset the todos table with sample data (local database only) |
 | `npm run db:setup` | `db:migrate` + `db:seed` |
 | `npm run db:studio` | Open Drizzle Studio |
 
@@ -75,11 +92,19 @@ drizzle/                     # generated SQL migrations (commit these)
 2. Copy `lib/todos/` → `lib/<resource>/` and adjust schema, queries, actions, cache tag.
 3. Copy `components/todos/` and `app/(main)/todos/` and rename.
 
-## Moving to Postgres / Supabase later
+## Connecting to Supabase
 
-Switch `dialect` in `drizzle.config.ts` to `postgresql`, rewrite `lib/db/schema.ts`
-with `pgTable` types, swap the driver in `lib/db/client.ts`, and regenerate the
-migrations. Queries and actions stay mostly the same.
+1. Create a Supabase project and open **Connect** to find the connection strings.
+2. In `.env`, set `DATABASE_URL` to the **transaction pooler** string (port 6543)
+   and `DIRECT_URL` to the **session pooler** string (port 5432).
+3. Run `npm run db:migrate`. Don't run `db:setup`: its seed step refuses to run
+   on a remote database, because it deletes all todos first.
+
+No code changes are needed. When deploying, set `DATABASE_URL` on the host too.
+
+`todos` has Row Level Security enabled with no policies. That blocks Supabase's
+auto-generated API, while the app still works because it connects as the table
+owner. Add `.enableRLS()` to every new table.
 
 ## Adding auth later
 

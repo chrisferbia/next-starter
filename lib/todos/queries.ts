@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, like, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, todos } from "@/lib/db";
 import type { TodoQuery } from "./validation";
@@ -17,7 +17,7 @@ export async function getTodos({ filter, q }: TodoQuery) {
   const conditions = [
     filter === "active" ? eq(todos.completed, false) : undefined,
     filter === "completed" ? eq(todos.completed, true) : undefined,
-    q ? like(todos.title, `%${q}%`) : undefined,
+    q ? ilike(todos.title, `%${q}%`) : undefined,
   ];
 
   return db
@@ -44,7 +44,7 @@ export async function getTodoCounts(): Promise<TodoCounts> {
   const [row] = await db
     .select({
       total: count(),
-      completed: sql<number>`coalesce(sum(${todos.completed}), 0)`,
+      completed: db.$count(todos, eq(todos.completed, true)),
     })
     .from(todos);
 

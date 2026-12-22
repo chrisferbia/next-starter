@@ -3,7 +3,8 @@ import { z } from "zod";
 export const TODO_FILTERS = ["all", "active", "completed"] as const;
 export type TodoFilter = (typeof TODO_FILTERS)[number];
 
-export const todoIdSchema = z.coerce.number().int().positive();
+// Postgres `integer` tops out at 2^31 - 1; larger ids would fail in the query.
+export const todoIdSchema = z.coerce.number().int().positive().max(2_147_483_647);
 
 export const todoFormSchema = z.object({
   title: z

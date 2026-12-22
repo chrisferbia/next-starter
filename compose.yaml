@@ -1,0 +1,27 @@
+name: next-starter
+
+services:
+  postgres:
+    # Same major version as new Supabase projects.
+    image: postgres:17-alpine
+    # Starts again with Docker Desktop, unless stopped with `npm run db:stop`.
+    restart: unless-stopped
+    environment:
+      # Local development only. Matches DATABASE_URL in .env.example.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      # Reachable from this computer only, not from the network.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h avoids a false "ready" from the temporary server used on first start.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:

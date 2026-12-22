@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "Todos", template: "%s · Todos" },
-  description: "Next.js CRUD boilerplate: Drizzle, SQLite and Server Actions.",
+  description: "Next.js CRUD boilerplate: Drizzle, Postgres and Server Actions.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
