@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import { getEnv } from "../env";
 import { createDb } from "./client";
 import { todos } from "./schema";
 
@@ -8,7 +9,7 @@ const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 async function main() {
   // Seeding deletes every todo first, so never run it on a remote database.
-  const { hostname } = new URL(process.env.DATABASE_URL ?? "");
+  const { hostname } = new URL(getEnv().DATABASE_URL);
   if (!LOCAL_HOSTS.includes(hostname)) {
     throw new Error("Refusing to seed: DATABASE_URL is not a local database.");
   }

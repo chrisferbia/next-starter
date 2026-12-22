@@ -62,6 +62,7 @@ components/
   ui/                        # generic primitives (Button, Input, ...)
   todos/                     # feature components (forms, list, toolbar, skeleton)
 lib/
+  env.ts                     # validates environment variables
   db/
     schema.ts                # Drizzle tables
     client.ts                # createDb() — usable from scripts
@@ -76,6 +77,13 @@ e2e/                         # Playwright browser tests
 tests/                       # shared test setup and test databases
 drizzle/                     # generated SQL migrations (commit these)
 ```
+
+## Environment variables
+
+`lib/env.ts` lists every setting the app needs and checks them when the app
+starts, builds or migrates. If one is missing or wrong, the error names it. To
+add a setting, put it in `lib/env.ts` and `.env.example`, then read it with
+`getEnv()` instead of `process.env`.
 
 ## Testing
 
