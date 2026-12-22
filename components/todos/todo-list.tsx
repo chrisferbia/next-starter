@@ -8,33 +8,14 @@ import {
   deleteTodo,
   toggleTodo,
 } from "@/lib/todos/actions";
+import {
+  applyTodoAction,
+  matchesFilter,
+  type OptimisticAction,
+} from "@/lib/todos/optimistic";
 import type { ActionResult, Todo, TodoCounts } from "@/lib/todos/types";
 import type { TodoFilter } from "@/lib/todos/validation";
 import { cn } from "@/lib/utils";
-
-type OptimisticAction =
-  | { type: "toggle"; id: number; completed: boolean }
-  | { type: "delete"; id: number }
-  | { type: "clear-completed" };
-
-function reducer(todos: Todo[], action: OptimisticAction): Todo[] {
-  switch (action.type) {
-    case "toggle":
-      return todos.map((todo) =>
-        todo.id === action.id ? { ...todo, completed: action.completed } : todo,
-      );
-    case "delete":
-      return todos.filter((todo) => todo.id !== action.id);
-    case "clear-completed":
-      return todos.filter((todo) => !todo.completed);
-  }
-}
-
-function matchesFilter(todo: Todo, filter: TodoFilter) {
-  if (filter === "active") return !todo.completed;
-  if (filter === "completed") return todo.completed;
-  return true;
-}
 
 export function TodoList({
   todos,
@@ -45,7 +26,10 @@ export function TodoList({
   counts: TodoCounts;
   filter: TodoFilter;
 }) {
-  const [optimisticTodos, applyOptimistic] = useOptimistic(todos, reducer);
+  const [optimisticTodos, applyOptimistic] = useOptimistic(
+    todos,
+    applyTodoAction,
+  );
   const [, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 

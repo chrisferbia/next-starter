@@ -34,6 +34,9 @@ npm run db:setup
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types, then `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest); `npm run test:watch` re-runs on save |
+| `npm run test:e2e` | Browser tests (Playwright) against a production build |
+| `npm run check` | Typecheck, lint and all tests; run it before you commit |
 | `npm run db:start` | Start local Postgres in Docker (port 5433) |
 | `npm run db:stop` | Stop local Postgres, keeping its data |
 | `npm run db:generate` | Create a SQL migration from `lib/db/schema.ts` changes |
@@ -69,8 +72,27 @@ lib/
     queries.ts               # cached reads ('use cache' + cacheTag)
     actions.ts               # Server Actions ('use server') + updateTag
     types.ts
+e2e/                         # Playwright browser tests
+tests/                       # shared test setup and test databases
 drizzle/                     # generated SQL migrations (commit these)
 ```
+
+## Testing
+
+Both suites need the local database (`npm run db:start`). They create and use
+their own databases, `next_starter_unit_test` and `next_starter_e2e_test`, so
+your development data is never touched.
+
+```bash
+npm test
+npx playwright install chromium   # first time only: download the test browser
+npm run test:e2e
+```
+
+- **Unit tests** sit next to the code as `lib/**/*.test.ts`. Queries and actions
+  run against real Postgres; only the Next.js cache and redirect are mocked.
+- **Browser tests** live in `e2e/` and cover the pages, forms and cache together.
+  They start their own server on port 3100.
 
 ## How data flows
 
@@ -89,8 +111,9 @@ drizzle/                     # generated SQL migrations (commit these)
 ## Adding another resource
 
 1. Add a table to `lib/db/schema.ts`, then `npm run db:generate && npm run db:migrate`.
-2. Copy `lib/todos/` → `lib/<resource>/` and adjust schema, queries, actions, cache tag.
-3. Copy `components/todos/` and `app/(main)/todos/` and rename.
+2. Add the new table to the cleanup in `tests/test-db.ts` and `tests/vitest-setup.ts`.
+3. Copy `lib/todos/` → `lib/<resource>/` and adjust schema, queries, actions, cache tag.
+4. Copy `components/todos/` and `app/(main)/todos/` and rename.
 
 ## Connecting to Supabase
 
