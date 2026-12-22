@@ -14,7 +14,11 @@ const todo = (id: number, completed: boolean): Todo => ({
 const list = [todo(1, false), todo(2, true), todo(3, false)];
 
 test("toggle changes only the matching todo", () => {
-  const result = applyTodoAction(list, { type: "toggle", id: 1, completed: true });
+  const result = applyTodoAction(list, {
+    type: "toggle",
+    id: 1,
+    completed: true,
+  });
   expect(result.map((t) => t.completed)).toEqual([true, true, false]);
 });
 

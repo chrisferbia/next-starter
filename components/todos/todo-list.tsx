@@ -79,14 +79,14 @@ export function TodoList({
               <div className="min-w-0 flex-1">
                 <p
                   className={cn(
-                    "break-words text-sm",
+                    "text-sm break-words",
                     todo.completed && "text-zinc-400 line-through",
                   )}
                 >
                   {todo.title}
                 </p>
                 {todo.description && (
-                  <p className="mt-0.5 break-words text-sm text-zinc-500">
+                  <p className="mt-0.5 text-sm break-words text-zinc-500">
                     {todo.description}
                   </p>
                 )}
@@ -101,7 +101,9 @@ export function TodoList({
                 variant="danger"
                 size="sm"
                 onClick={() =>
-                  run({ type: "delete", id: todo.id }, () => deleteTodo(todo.id))
+                  run({ type: "delete", id: todo.id }, () =>
+                    deleteTodo(todo.id),
+                  )
                 }
               >
                 Delete

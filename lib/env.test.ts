@@ -20,7 +20,9 @@ test("accepts valid settings and treats an empty DIRECT_URL as not set", () => {
 });
 
 test.each([undefined, ""])("reports a missing DATABASE_URL (%j)", (value) => {
-  expect(errorFor({ DATABASE_URL: value })).toContain("  - DATABASE_URL is missing\n");
+  expect(errorFor({ DATABASE_URL: value })).toContain(
+    "  - DATABASE_URL is missing\n",
+  );
 });
 
 test.each([
@@ -36,7 +38,9 @@ test.each([
     "is not a valid URL",
   ],
 ])("explains %s", (_name, value, message) => {
-  expect(errorFor({ DATABASE_URL: value })).toContain(`DATABASE_URL ${message}`);
+  expect(errorFor({ DATABASE_URL: value })).toContain(
+    `DATABASE_URL ${message}`,
+  );
 });
 
 test("reports every problem at once", () => {
@@ -46,7 +50,7 @@ test("reports every problem at once", () => {
 });
 
 test("never prints the value, because it contains a password", () => {
-  expect(errorFor({ DATABASE_URL: "mysql://root:hunter2@host/db" })).not.toContain(
-    "hunter2",
-  );
+  expect(
+    errorFor({ DATABASE_URL: "mysql://root:hunter2@host/db" }),
+  ).not.toContain("hunter2");
 });

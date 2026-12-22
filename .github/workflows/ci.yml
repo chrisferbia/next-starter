@@ -29,6 +29,9 @@ jobs:
 
       # The same steps as `npm run check`, split up so that a failure is easy
       # to spot. The slower ones come last.
+      - name: Formatting
+        run: npm run format:check
+
       - name: Typecheck
         run: npm run typecheck
 

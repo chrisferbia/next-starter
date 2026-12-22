@@ -7,9 +7,9 @@ import {
 
 describe("todoFormSchema", () => {
   test("trims text and stores an empty description as null", () => {
-    expect(todoFormSchema.parse({ title: "  Buy milk ", description: "  " })).toEqual(
-      { title: "Buy milk", description: null },
-    );
+    expect(
+      todoFormSchema.parse({ title: "  Buy milk ", description: "  " }),
+    ).toEqual({ title: "Buy milk", description: null });
   });
 
   test("rejects a title that is only spaces", () => {
@@ -17,8 +17,12 @@ describe("todoFormSchema", () => {
   });
 
   test("allows 200 characters in a title, but not 201", () => {
-    expect(todoFormSchema.safeParse({ title: "a".repeat(200) }).success).toBe(true);
-    expect(todoFormSchema.safeParse({ title: "a".repeat(201) }).success).toBe(false);
+    expect(todoFormSchema.safeParse({ title: "a".repeat(200) }).success).toBe(
+      true,
+    );
+    expect(todoFormSchema.safeParse({ title: "a".repeat(201) }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -34,7 +38,9 @@ describe("todoIdSchema", () => {
 
 describe("todoSearchParamsSchema", () => {
   test("keeps valid values", () => {
-    expect(todoSearchParamsSchema.parse({ filter: "active", q: " milk " })).toEqual({
+    expect(
+      todoSearchParamsSchema.parse({ filter: "active", q: " milk " }),
+    ).toEqual({
       filter: "active",
       q: "milk",
     });
@@ -43,8 +49,8 @@ describe("todoSearchParamsSchema", () => {
   test("falls back to defaults for missing or bad values", () => {
     const defaults = { filter: "all", q: "" };
     expect(todoSearchParamsSchema.parse({})).toEqual(defaults);
-    expect(todoSearchParamsSchema.parse({ filter: "xyz", q: ["a", "b"] })).toEqual(
-      defaults,
-    );
+    expect(
+      todoSearchParamsSchema.parse({ filter: "xyz", q: ["a", "b"] }),
+    ).toEqual(defaults);
   });
 });

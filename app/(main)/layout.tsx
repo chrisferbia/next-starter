@@ -10,7 +10,9 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+        {children}
+      </main>
     </div>
   );
 }

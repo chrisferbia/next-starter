@@ -29,22 +29,23 @@ npm run db:setup
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` / `build` / `start` | Next.js |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Generate route types, then `tsc --noEmit` |
-| `npm test` | Unit tests (Vitest); `npm run test:watch` re-runs on save |
-| `npm run test:e2e` | Browser tests (Playwright) against a production build |
-| `npm run check` | Typecheck, lint and all tests; run it before you commit |
-| `npm run db:start` | Start local Postgres in Docker (port 5433) |
-| `npm run db:stop` | Stop local Postgres, keeping its data |
-| `npm run db:generate` | Create a SQL migration from `lib/db/schema.ts` changes |
-| `npm run db:migrate` | Apply migrations in `drizzle/` |
-| `npm run db:push` | Push the schema directly (quick prototyping, no migration file) |
-| `npm run db:seed` | Reset the todos table with sample data (local database only) |
-| `npm run db:setup` | `db:migrate` + `db:seed` |
-| `npm run db:studio` | Open Drizzle Studio |
+| Script                            | What it does                                                        |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev` / `build` / `start` | Next.js                                                             |
+| `npm run lint`                    | ESLint                                                              |
+| `npm run format`                  | Format all files with Prettier                                      |
+| `npm run typecheck`               | Generate route types, then `tsc --noEmit`                           |
+| `npm test`                        | Unit tests (Vitest); `npm run test:watch` re-runs on save           |
+| `npm run test:e2e`                | Browser tests (Playwright) against a production build               |
+| `npm run check`                   | Formatting, typecheck, lint and all tests; run it before you commit |
+| `npm run db:start`                | Start local Postgres in Docker (port 5433)                          |
+| `npm run db:stop`                 | Stop local Postgres, keeping its data                               |
+| `npm run db:generate`             | Create a SQL migration from `lib/db/schema.ts` changes              |
+| `npm run db:migrate`              | Apply migrations in `drizzle/`                                      |
+| `npm run db:push`                 | Push the schema directly (quick prototyping, no migration file)     |
+| `npm run db:seed`                 | Reset the todos table with sample data (local database only)        |
+| `npm run db:setup`                | `db:migrate` + `db:seed`                                            |
+| `npm run db:studio`               | Open Drizzle Studio                                                 |
 
 ## Project layout
 

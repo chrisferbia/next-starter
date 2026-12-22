@@ -7,7 +7,10 @@ export type OptimisticAction =
   | { type: "clear-completed" };
 
 /** Predicts the list after an action, before the server has answered. */
-export function applyTodoAction(todos: Todo[], action: OptimisticAction): Todo[] {
+export function applyTodoAction(
+  todos: Todo[],
+  action: OptimisticAction,
+): Todo[] {
   switch (action.type) {
     case "toggle":
       return todos.map((todo) =>

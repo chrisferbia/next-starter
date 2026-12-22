@@ -53,7 +53,9 @@ export function TodoEditForm({ todo }: { todo: Todo }) {
           maxLength={1000}
           defaultValue={state.values?.description ?? todo.description ?? ""}
           aria-invalid={errors?.description ? true : undefined}
-          aria-describedby={errors?.description ? "description-error" : undefined}
+          aria-describedby={
+            errors?.description ? "description-error" : undefined
+          }
         />
         <FieldError id="description-error" errors={errors?.description} />
       </div>

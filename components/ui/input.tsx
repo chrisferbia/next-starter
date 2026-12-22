@@ -12,7 +12,10 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <textarea className={cn(fieldClasses, "min-h-24 py-2", className)} {...props} />
+    <textarea
+      className={cn(fieldClasses, "min-h-24 py-2", className)}
+      {...props}
+    />
   );
 }
 

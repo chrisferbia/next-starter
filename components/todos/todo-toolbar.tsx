@@ -5,7 +5,11 @@ import type { TodoCounts } from "@/lib/todos/types";
 import { TODO_FILTERS, type TodoQuery } from "@/lib/todos/validation";
 import { cn } from "@/lib/utils";
 
-const labels = { all: "All", active: "Active", completed: "Completed" } as const;
+const labels = {
+  all: "All",
+  active: "Active",
+  completed: "Completed",
+} as const;
 
 function href(query: TodoQuery) {
   const params = new URLSearchParams();
@@ -22,7 +26,11 @@ export function TodoToolbar({
   query: TodoQuery;
   counts: TodoCounts;
 }) {
-  const countFor = { all: counts.total, active: counts.active, completed: counts.completed };
+  const countFor = {
+    all: counts.total,
+    active: counts.active,
+    completed: counts.completed,
+  };
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -39,7 +47,8 @@ export function TodoToolbar({
                 : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
             )}
           >
-            {labels[filter]} <span className="opacity-60">{countFor[filter]}</span>
+            {labels[filter]}{" "}
+            <span className="opacity-60">{countFor[filter]}</span>
           </Link>
         ))}
       </nav>

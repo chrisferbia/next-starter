@@ -5,7 +5,9 @@ const postgresUrl = z.string().superRefine((value, ctx) => {
   const fail = (message: string) => ctx.addIssue({ code: "custom", message });
 
   if (value.includes("[YOUR-PASSWORD]")) {
-    return fail("still contains [YOUR-PASSWORD]; replace it with your real password");
+    return fail(
+      "still contains [YOUR-PASSWORD]; replace it with your real password",
+    );
   }
   if (!/^postgres(ql)?:\/\//.test(value)) {
     return fail("must start with postgresql://");

@@ -1,0 +1,7 @@
+# Generated files
+drizzle/
+package-lock.json
+next-env.d.ts
+
+# Partly rewritten by `next dev`
+AGENTS.md

@@ -56,7 +56,11 @@ describe("updateTodo", () => {
     await addTodo({ title: "Untouched" });
 
     await expect(
-      updateTodo(todo.id, idle, form({ title: "Changed", description: "Note" })),
+      updateTodo(
+        todo.id,
+        idle,
+        form({ title: "Changed", description: "Note" }),
+      ),
     ).rejects.toThrow("REDIRECT /todos");
 
     expect(await allTodos()).toMatchObject([
@@ -80,7 +84,11 @@ describe("updateTodo", () => {
   });
 
   test("reports a todo that no longer exists", async () => {
-    const state = await updateTodo(MISSING_ID, idle, form({ title: "Changed" }));
+    const state = await updateTodo(
+      MISSING_ID,
+      idle,
+      form({ title: "Changed" }),
+    );
 
     expect(state).toMatchObject({
       status: "error",

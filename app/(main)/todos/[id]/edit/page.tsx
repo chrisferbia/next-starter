@@ -17,7 +17,9 @@ export default function EditTodoPage({
         <Link href="/todos" className="text-sm text-zinc-500 hover:underline">
           ← Back to todos
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit todo</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+          Edit todo
+        </h1>
       </div>
       <Suspense
         fallback={

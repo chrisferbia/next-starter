@@ -29,7 +29,8 @@ export async function prepareTestDatabase(url: string) {
   const admin = postgres(databaseUrl("postgres"), { max: 1 });
 
   try {
-    const existing = await admin`select 1 from pg_database where datname = ${name}`;
+    const existing =
+      await admin`select 1 from pg_database where datname = ${name}`;
     if (existing.length === 0) await admin`create database ${admin(name)}`;
   } catch (error) {
     throw new Error(
