@@ -94,6 +94,10 @@ npm run test:e2e
 - **Browser tests** live in `e2e/` and cover the pages, forms and cache together.
   They start their own server on port 3100.
 
+GitHub Actions runs the same steps as `npm run check` on every push to `main` and
+on pull requests (`.github/workflows/ci.yml`). If a browser test fails there, the
+run's **playwright-report** download shows what happened.
+
 ## How data flows
 
 - **Reads**: Server Components call `lib/todos/queries.ts`. Each query uses
